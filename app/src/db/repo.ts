@@ -37,8 +37,14 @@ export async function getWorkout(id: string): Promise<Workout | undefined> {
   return w
 }
 
+/** List order = creation order, so the list never reshuffles when a workout is edited. */
 export async function listWorkouts(): Promise<Workout[]> {
-  return db.workouts.orderBy('updatedAt').reverse().toArray()
+  return db.workouts.orderBy('createdAt').toArray()
+}
+
+/** Records that the workout was opened. Deliberately leaves updatedAt alone. */
+export async function markOpened(id: string): Promise<void> {
+  await db.workouts.update(id, { lastOpenedAt: Date.now() })
 }
 
 export async function renameWorkout(id: string, name: string): Promise<Workout> {

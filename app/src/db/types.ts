@@ -18,6 +18,8 @@ export interface Workout {
   entries: ExerciseEntry[]
   createdAt: number
   updatedAt: number
+  /** set when the workout screen is opened; drives Home's "Up next" */
+  lastOpenedAt?: number
 }
 
 export type EntryInput = Omit<ExerciseEntry, 'id' | 'position'>

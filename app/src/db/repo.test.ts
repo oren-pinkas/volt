@@ -6,6 +6,7 @@ import {
   deleteWorkout,
   getWorkout,
   listWorkouts,
+  markOpened,
   removeEntry,
   renameWorkout,
   reorderEntries,
@@ -39,14 +40,23 @@ describe('workouts', () => {
     expect((await getWorkout(w.id))?.name).toBe('Untitled workout')
   })
 
-  it('lists workouts, most recently updated first', async () => {
+  it('lists workouts in creation order, unaffected by edits', async () => {
     const a = await createWorkout('A')
     await new Promise((r) => setTimeout(r, 5))
     const b = await createWorkout('B')
-    expect((await listWorkouts()).map((w) => w.id)).toEqual([b.id, a.id])
+    expect((await listWorkouts()).map((w) => w.id)).toEqual([a.id, b.id])
     await new Promise((r) => setTimeout(r, 5))
     await renameWorkout(a.id, 'A2')
     expect((await listWorkouts()).map((w) => w.name)).toEqual(['A2', 'B'])
+  })
+
+  it('markOpened stores lastOpenedAt without touching updatedAt', async () => {
+    const a = await createWorkout('A')
+    await new Promise((r) => setTimeout(r, 5))
+    await markOpened(a.id)
+    const got = await getWorkout(a.id)
+    expect(got?.lastOpenedAt).toBeGreaterThan(a.createdAt)
+    expect(got?.updatedAt).toBe(a.updatedAt)
   })
 
   it('renames and deletes', async () => {
