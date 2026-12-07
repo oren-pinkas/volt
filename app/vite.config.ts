@@ -13,7 +13,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/*.png'],
+      includeAssets: ['icons/*.png', 'icons/*.svg'],
       manifest: {
         name: 'Volt',
         short_name: 'Volt',
@@ -22,18 +22,20 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#111111',
-        theme_color: '#111111',
+        background_color: '#000000',
+        theme_color: '#000000',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          // app-icon is full-bleed with the mark inside the 80% safe zone, so it works as both
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: '/icons/app-icon.svg', sizes: 'any', type: 'image/svg+xml' },
         ],
       },
       workbox: {
         // The bundled catalog JSON is ~1 MB; allow it into the precache.
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-        globPatterns: ['**/*.{js,css,html,json,png,svg,ico,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,json,png,svg,ico,webmanifest,woff2}'],
         navigateFallback: '/index.html',
         runtimeCaching: [
           {

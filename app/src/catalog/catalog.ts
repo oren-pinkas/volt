@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { groupOf, type Group } from './muscles'
 
 export interface CatalogExercise {
   id: string
@@ -37,25 +38,27 @@ export function useCatalog() {
   return catalog
 }
 
+/** id → exercise lookup; empty until the catalog has loaded. */
+export function useCatalogMap(): Map<string, CatalogExercise> {
+  const catalog = useCatalog()
+  return useMemo(() => new Map(catalog?.map((e) => [e.id, e])), [catalog])
+}
+
 export function useCatalogExercise(id: string | undefined): CatalogExercise | null | undefined {
   const catalog = useCatalog()
   if (!catalog) return undefined // loading
   return catalog.find((e) => e.id === id) ?? null // null = not in catalog
 }
 
-export function muscleGroups(catalog: CatalogExercise[]): string[] {
-  return [...new Set(catalog.flatMap((e) => e.primaryMuscles))].sort()
-}
-
 export function filterCatalog(
   catalog: CatalogExercise[],
   query: string,
-  muscle: string | null,
+  group: Group | null,
 ): CatalogExercise[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   return catalog.filter(
     (e) =>
-      (!muscle || e.primaryMuscles.includes(muscle)) &&
+      (!group || e.primaryMuscles.some((m) => groupOf(m) === group)) &&
       words.every((w) => e.name.toLowerCase().includes(w)),
   )
 }

@@ -1,48 +1,138 @@
 /*
- * THEME FILE — the only place with raw colours, spacing, radii and fonts.
- * The approved design tokens (design/tokens.md) get mapped onto these variables;
- * app.css must only reference var(--*).
+ * THEME FILE — the only place with raw colours, spacing, radii, fonts and sizes.
+ * Values are the approved Volt design tokens (design/tokens.md). Dark theme only.
+ * app.css and the components must only reference var(--*).
  */
-:root {
-  /* colour */
-  --color-bg: #f4f4f5;
-  --color-surface: #ffffff;
-  --color-surface-2: #e9e9ec;
-  --color-text: #111113;
-  --color-text-muted: #66666e;
-  --color-border: #d4d4d9;
-  --color-accent: #1a1a1f;
-  --color-on-accent: #ffffff;
-  --color-danger: #c0262d;
-  --color-focus: #2563eb;
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  /* self-hosted (latin subset) so the UI works offline; precached by the service worker */
+  src: url('../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+}
 
-  /* spacing */
+:root {
+  color-scheme: dark;
+
+  /* colour */
+  --bg: #000000;
+  --surface: #0b0f0a;
+  --surface-raised: #16210f;
+  --surface-chip: #121810;
+  --line: #1f2a1b;
+  --line-strong: #2e3d28;
+  --line-accent: #4e7a2a;
+  --line-dim: #3d5234;
+  --text: #f2ffe9;
+  --text-soft: #ddebd3;
+  --text-steps: #c6d6bc;
+  --text-muted: #a3b59a;
+  --text-faint: #8fa286;
+  --lime: #b6ff3c;
+  --lime-bright: #d6ff3f;
+  --volt: #5cff2e;
+  --mint: #00e070;
+  --on-accent: #041a00;
+  --danger: #ff8a7e;
+  --chip-tint: rgba(182, 255, 60, 0.12);
+  --scrim: rgba(0, 0, 0, 0.72);
+  --scrim-photo-top: rgba(0, 0, 0, 0.55);
+  --scrim-photo-edge: rgba(0, 0, 0, 0.7);
+  --clear: rgba(0, 0, 0, 0);
+
+  /* gradients, glow, shadow */
+  --grad-volt: linear-gradient(135deg, #d6ff3f 0%, #5cff2e 50%, #00e070 100%);
+  --grad-volt-text: linear-gradient(135deg, #d6ff3f 0%, #5cff2e 55%, #00e070 100%);
+  --grad-chip: linear-gradient(135deg, #d6ff3f 0%, #5cff2e 100%);
+  --grad-card: linear-gradient(160deg, #18250f 0%, #0b0f0a 52%, #060805 100%);
+  --grad-row: linear-gradient(160deg, #131c0e 0%, #0b0f0a 60%);
+  --grad-selected: linear-gradient(160deg, #18250f 0%, #0b0f0a 70%);
+  --glow-page: radial-gradient(closest-side, rgba(92, 255, 46, 0.2), rgba(0, 0, 0, 0) 72%);
+  --glow-card: radial-gradient(closest-side, rgba(182, 255, 60, 0.36), rgba(92, 255, 46, 0) 70%);
+  --glow-splash: radial-gradient(closest-side, rgba(92, 255, 46, 0.34), rgba(0, 224, 112, 0.1) 48%, rgba(0, 0, 0, 0) 72%);
+  --ring-splash-a: rgba(182, 255, 60, 0.3);
+  --ring-splash-b: rgba(92, 255, 46, 0.14);
+  --shadow-cta: 0 10px 32px rgba(92, 255, 46, 0.3);
+  --shadow-drag: 0 14px 36px rgba(92, 255, 46, 0.25);
+  --glow-logo: drop-shadow(0 0 26px rgba(92, 255, 46, 0.55));
+  --fade-bottom: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 60%);
+
+  /* exercise photos: greyscale, green gradient multiplied on top */
+  --photo-filter: grayscale(1) contrast(1.2) brightness(1.2);
+  --photo-tint: linear-gradient(135deg, #d6ff3f 0%, #5cff2e 50%, #00b050 100%);
+  --hero-filter: grayscale(1) contrast(1.2) brightness(1.05);
+  --hero-tint: linear-gradient(135deg, #c8ff3c 0%, #3fe02e 50%, #008a45 100%);
+  --hero-shade: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0) 58%, #000000 100%),
+    radial-gradient(120% 90% at 50% 42%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.7) 100%);
+
+  /* spacing (4px base) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
+  --space-3-5: 14px;
   --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --gutter: 20px;
 
   /* radii */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-pill: 999px;
+  --r-xs: 6px;
+  --r-sm: 14px;
+  --r-input: 16px;
+  --r-md: 18px;
+  --r-lg: 20px;
+  --r-card: 22px;
+  --r-bar: 26px;
+  --r-xl: 28px;
+  --r-full: 999px;
 
   /* type */
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: var(--font-body);
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-size-sm: 0.8125rem;
-  --font-size-md: 1rem;
-  --font-size-lg: 1.25rem;
-  --font-size-xl: 1.75rem;
-  --font-weight-normal: 400;
-  --font-weight-bold: 700;
+  --font-body: 'Archivo', system-ui, sans-serif;
+  --fs-splash: 60px;
+  --fs-greeting: 42px;
+  --fs-title: 34px;
+  --fs-exercise: 27px;
+  --fs-stat: 38px;
+  --fs-input-title: 20px;
+  --fs-card-title: 19px;
+  --fs-dose: 19px;
+  --fs-value: 24px;
+  --fs-nav: 16px;
+  --fs-button: 17px;
+  --fs-body: 15px;
+  --fs-row-name: 17px;
+  --fs-meta: 14px;
+  --fs-small: 13px;
+  --fs-label: 11px;
+  --fs-badge: 10px;
+  --stretch-wide: 125%;
+  --stretch-title: 118%;
+  --stretch-dose: 112%;
+  --track-wordmark: 0.08em;
+  --track-nav: 0.06em;
+  --track-label: 0.14em;
+  --track-badge: 0.1em;
 
   /* sizing */
-  --tap-min: 48px;
-  --content-max: 560px;
-  --shadow-drag: 0 6px 18px rgba(0, 0, 0, 0.25);
+  --content-max: 480px;
+  --tap: 44px;
+  --btn-h: 56px;
+  --stepper: 48px;
+  --tabbar-h: 68px;
+  --tab-h: 52px;
+  --thumb: 56px;
+  --row-min: 84px;
+  --reorder-row: 64px;
+  --hero-h: 320px;
+  --dock-offset: 24px; /* sticky buttons and pager */
+  --dock-offset-tabs: 20px; /* floating tab bar */
+
+  /* motion */
+  --dur-photo: 250ms;
+  --dur-pulse: 3.6s;
+  --dur-blink: 2.4s;
 }

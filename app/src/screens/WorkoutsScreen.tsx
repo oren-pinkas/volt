@@ -1,31 +1,57 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import { listWorkouts } from '../db/repo'
-import { TopBar } from '../components/TopBar'
+import { upNext } from '../db/upNext'
+import { useCatalogMap } from '../catalog/catalog'
+import { Icon } from '../components/Icon'
+import { plural, totalSets } from '../components/format'
+import { workoutMuscles } from '../components/workoutInfo'
 
 export function WorkoutsScreen() {
   const workouts = useLiveQuery(() => listWorkouts(), [])
+  const byId = useCatalogMap()
+  const nextId = workouts && upNext(workouts)?.id
+
   return (
     <>
-      <TopBar title="Workouts" actions={<Link className="btn small primary" to="/workouts/new">+ New</Link>} />
-      <main className="page">
-        {workouts === undefined ? null : workouts.length === 0 ? (
-          <div className="empty">No workouts yet. Create your first one.</div>
-        ) : (
-          <ul className="list">
-            {workouts.map((w) => (
-              <li key={w.id}>
-                <Link className="card" to={`/workouts/${w.id}`}>
-                  <div className="grow">
-                    <strong>{w.name}</strong>
-                    <div className="muted">{w.entries.length} exercises</div>
-                  </div>
-                  <span aria-hidden>›</span>
-                </Link>
-              </li>
-            ))}
+      <div className="glow glow-left" aria-hidden="true" />
+      <main className="page page-tab page-tab-lists">
+        <header className="list-head">
+          <h1 className="screen-title">Workouts</h1>
+          {workouts && <span className="count">{workouts.length} saved</span>}
+        </header>
+
+        {workouts && workouts.length > 0 && (
+          <ul className="cards">
+            {workouts.map((w, i) => {
+              const isNext = w.id === nextId
+              return (
+                <li key={w.id}>
+                  <Link className={`wcard${isNext ? ' wcard-next' : ''}`} to={`/workouts/${w.id}`}>
+                    <span className="wcard-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="wcard-body">
+                      {isNext && <span className="up-next-chip">Up next</span>}
+                      <span className="card-title">{w.name}</span>
+                      <span className="wcard-meta">
+                        {plural(w.entries.length, 'exercise')} · {plural(totalSets(w.entries), 'set')}
+                      </span>
+                      <span className="wcard-muscles">{workoutMuscles(w, byId).slice(0, 4).join(' · ')}</span>
+                    </span>
+                    <span className="chev">
+                      <Icon name="chevron" />
+                    </span>
+                  </Link>
+                </li>
+              )
+            })}
           </ul>
         )}
+        {workouts && workouts.length === 0 && <p className="empty">No workouts yet. Create your first one.</p>}
+
+        <Link className="dashed" to="/workouts/new">
+          <Icon name="plus" stroke={2.6} />
+          <span>New workout</span>
+        </Link>
       </main>
     </>
   )

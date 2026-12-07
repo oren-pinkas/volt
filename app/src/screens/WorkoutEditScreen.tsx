@@ -18,35 +18,48 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { createWorkout, getWorkout, removeEntry, renameWorkout, reorderEntries } from '../db/repo'
+import { createWorkout, deleteWorkout, getWorkout, removeEntry, renameWorkout, reorderEntries } from '../db/repo'
 import type { ExerciseEntry } from '../db/types'
-import { useCatalog, type CatalogExercise } from '../catalog/catalog'
-import { TopBar } from '../components/TopBar'
+import { useCatalogMap, type CatalogExercise } from '../catalog/catalog'
+import { BackLink } from '../components/Layout'
+import { GripIcon, Icon } from '../components/Icon'
 import { summary } from '../components/format'
 
 function SortableRow(props: {
   entry: ExerciseEntry
   exercise: CatalogExercise | undefined
   workoutId: string
+  onGrab: () => void
   onRemove: () => void
 }) {
-  const { entry, exercise, workoutId, onRemove } = props
+  const { entry, exercise, workoutId, onGrab, onRemove } = props
+  const name = exercise?.name ?? entry.exerciseId
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: entry.id })
   return (
     <li
       ref={setNodeRef}
       className={`sortable${isDragging ? ' dragging' : ''}`}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
+      style={{ transform: transform ? `${CSS.Transform.toString(transform)}${isDragging ? ' scale(1.02)' : ''}` : undefined, transition }}
     >
-      <button className="handle" aria-label={`Reorder ${exercise?.name ?? 'exercise'}`} {...attributes} {...listeners}>
-        ⠿
+      <button
+        type="button"
+        className="handle"
+        aria-label={`Drag ${name} to reorder`}
+        {...attributes}
+        {...listeners}
+        onPointerDown={(e) => {
+          onGrab()
+          listeners?.onPointerDown?.(e)
+        }}
+      >
+        <GripIcon />
       </button>
-      <Link className="grow" to={`/workouts/${workoutId}/exercises/${entry.id}/edit`} style={{ textDecoration: 'none' }}>
-        <strong>{exercise?.name ?? entry.exerciseId}</strong>
-        <div className="muted">{summary(entry)}</div>
+      <Link className="sortable-text" to={`/workouts/${workoutId}/exercises/${entry.id}/edit`}>
+        <span className="sortable-name">{name}</span>
+        <span className="sortable-dose">{summary(entry)}</span>
       </Link>
-      <button className="btn small danger" onClick={onRemove} aria-label={`Remove ${exercise?.name ?? 'exercise'}`}>
-        ✕
+      <button type="button" className="remove" onClick={onRemove} aria-label={`Remove ${name}`}>
+        <Icon name="close" size={18} />
       </button>
     </li>
   )
@@ -56,13 +69,14 @@ export function WorkoutEditScreen() {
   const { workoutId } = useParams()
   const isNew = !workoutId
   const navigate = useNavigate()
-  const catalog = useCatalog()
+  const byId = useCatalogMap()
   const workout = useLiveQuery(
     () => (workoutId ? getWorkout(workoutId).then((w) => w ?? null) : Promise.resolve(null)),
     [workoutId],
   )
   const [name, setName] = useState('')
   const [order, setOrder] = useState<string[]>([])
+  const [saved, setSaved] = useState(false) // "Order saved" confirmation
 
   // Seed the name once the workout loads.
   useEffect(() => {
@@ -79,17 +93,20 @@ export function WorkoutEditScreen() {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
-  if (!isNew && workout === undefined) return <TopBar title="…" back="/workouts" />
+  const cancelTo = isNew ? '/workouts' : `/workouts/${workoutId}`
+
+  if (!isNew && workout === undefined) return <main className="page" />
   if (!isNew && workout === null) {
     return (
-      <>
-        <TopBar title="Not found" back="/workouts" />
-        <main className="page"><div className="empty">This workout does not exist.</div></main>
-      </>
+      <main className="page">
+        <header className="bar">
+          <BackLink to="/workouts" />
+        </header>
+        <p className="empty">This workout does not exist.</p>
+      </main>
     )
   }
 
-  const byId = new Map(catalog?.map((e) => [e.id, e]))
   const entryById = new Map(workout?.entries.map((e) => [e.id, e]))
 
   async function onDragEnd({ active, over }: DragEndEvent) {
@@ -97,6 +114,7 @@ export function WorkoutEditScreen() {
     const next = arrayMove(order, order.indexOf(String(active.id)), order.indexOf(String(over.id)))
     setOrder(next) // optimistic; the live query confirms from IndexedDB
     await reorderEntries(workout.id, next)
+    setSaved(true)
   }
 
   async function save() {
@@ -110,54 +128,88 @@ export function WorkoutEditScreen() {
   }
 
   return (
-    <>
-      <TopBar title={isNew ? 'New workout' : 'Edit workout'} back={isNew ? '/workouts' : `/workouts/${workoutId}`} />
-      <main className="page">
-        <label className="field">
-          Name
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Push day"
-            autoFocus={isNew}
-          />
-        </label>
-
-        {isNew ? (
-          <p className="muted">Name it and save, then add exercises.</p>
-        ) : (
-          <>
-            <h2>Exercises</h2>
-            {order.length === 0 && <div className="empty">No exercises yet.</div>}
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-              <SortableContext items={order} strategy={verticalListSortingStrategy}>
-                <ul className="list">
-                  {order.map((id) => {
-                    const entry = entryById.get(id)
-                    if (!entry) return null
-                    return (
-                      <SortableRow
-                        key={id}
-                        entry={entry}
-                        exercise={byId.get(entry.exerciseId)}
-                        workoutId={workout!.id}
-                        onRemove={() => removeEntry(workout!.id, id)}
-                      />
-                    )
-                  })}
-                </ul>
-              </SortableContext>
-            </DndContext>
-            <Link className="btn" to={`/workouts/${workoutId}/exercises/new`}>+ Add exercise</Link>
-            <p className="muted">Drag ⠿ to reorder — the order saves as you drop.</p>
-          </>
-        )}
-
-        <button className="btn primary" onClick={save} disabled={isNew && !name.trim()}>
-          {isNew ? 'Create workout' : 'Save'}
+    <main className="page page-form">
+      <header className="form-bar">
+        <Link className="text-link" to={cancelTo}>Cancel</Link>
+        <h1 className="nav-title">{isNew ? 'New workout' : 'Edit workout'}</h1>
+        <button type="button" className="btn-save" onClick={save} disabled={!name.trim()}>
+          {isNew ? 'Create' : 'Save'}
         </button>
-      </main>
-    </>
+      </header>
+
+      <div className="field">
+        <label className="label" htmlFor="wname">Workout name</label>
+        <input
+          id="wname"
+          className="input-title"
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="e.g. Push Day A"
+          autoComplete="off"
+          autoFocus={isNew}
+        />
+      </div>
+
+      {isNew ? (
+        <p className="hint">Name it and create it, then add exercises.</p>
+      ) : (
+        <section className="reorder">
+          <div className="reorder-head">
+            <h2 className="label">Exercises · {order.length}</h2>
+            {saved ? (
+              <span className="saved" role="status">
+                <Icon name="check" size={14} stroke={3} />
+                <span>Order saved</span>
+              </span>
+            ) : (
+              order.length > 1 && <span className="hint-inline">Drag the handle to reorder</span>
+            )}
+          </div>
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={() => setSaved(false)} onDragEnd={onDragEnd}>
+            <SortableContext items={order} strategy={verticalListSortingStrategy}>
+              <ol className="sortables">
+                {order.map((id) => {
+                  const entry = entryById.get(id)
+                  if (!entry) return null
+                  return (
+                    <SortableRow
+                      key={id}
+                      entry={entry}
+                      exercise={byId.get(entry.exerciseId)}
+                      workoutId={workout!.id}
+                      onGrab={() => setSaved(false)}
+                      onRemove={() => {
+                        setSaved(false)
+                        void removeEntry(workout!.id, id)
+                      }}
+                    />
+                  )
+                })}
+              </ol>
+            </SortableContext>
+          </DndContext>
+          <Link className="dashed" to={`/workouts/${workoutId}/exercises/new`} state={{ from: 'edit' }}>
+            <Icon name="plus" stroke={2.6} />
+            <span>Add exercise</span>
+          </Link>
+        </section>
+      )}
+
+      {!isNew && workout && (
+        <button
+          type="button"
+          className="danger-link"
+          onClick={async () => {
+            if (confirm(`Delete "${workout.name}"?`)) {
+              await deleteWorkout(workout.id)
+              navigate('/workouts', { replace: true })
+            }
+          }}
+        >
+          Delete workout
+        </button>
+      )}
+    </main>
   )
 }
