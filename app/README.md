@@ -6,14 +6,25 @@ Mobile-first PWA for gym sessions. v0 is local-only: data lives in the browser's
 
 ```bash
 npm install
-npm run dev          # dev server (service worker is only active in the production build)
+npm run dev          # dev server at http://localhost:5173/volt/ (service worker is only active in the production build)
 npm run build        # type-check + production build into dist/
-npm run preview      # serve dist/ (use this to try install/offline); open on phone via LAN
+npm run preview      # serve dist/ at http://localhost:4173/volt/ (use this to try install/offline); open on phone via LAN
+npm run deploy       # build and publish dist/ to the gh-pages branch (see Deploy)
 npm test             # vitest data-layer tests
 npm run sync-catalog # refresh src/catalog/exercises.json from free-exercise-db
 ```
 
-`.npmrc` pins the public npm registry (the global one points at a private registry).
+`.npmrc` pins the public npm registry, so installs behave the same on every machine.
+
+## Deploy
+
+The app is hosted on GitHub Pages at <https://oren-pinkas.github.io/volt/>, served from the root of the `gh-pages` branch.
+
+- Everything lives under the sub-path `/volt/`. It is set once as `BASE` in `vite.config.ts`: Vite's `base`, the manifest `start_url` and `scope`, the service-worker navigation fallback, and the router `basename` (taken from `import.meta.env.BASE_URL`). Dev and preview use the same base, so local URLs match the live ones.
+- `npm run deploy` builds, then `scripts/deploy.mjs` copies `dist/` onto `gh-pages` as one new commit and pushes it (no force). It adds `404.html` (a copy of `index.html`, so a deep link survives a hard reload on GitHub Pages) and `.nojekyll`.
+- It pushes to `origin` with your normal git credentials. If those belong to a different GitHub account than the repo owner, pass the owner's token for that one command: `GH_TOKEN=$(gh auth token --user oren-pinkas) npm run deploy`.
+- Pages must be enabled once: repo Settings → Pages → Deploy from a branch → `gh-pages` / root.
+- Updates reach an installed app on its next launch: the service worker updates itself and the page reloads on the new version.
 
 ## Stack
 

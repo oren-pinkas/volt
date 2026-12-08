@@ -4,12 +4,16 @@ import { Icon } from './Icon'
 
 const KEY = 'volt-splash-seen'
 
+// The app is served under a sub-path (import.meta.env.BASE_URL), so Home is that path.
+const trim = (p: string) => p.replace(/\/+$/, '')
+const isHome = (pathname: string) => trim(pathname) === trim(import.meta.env.BASE_URL)
+
 /** Shown once per launch, only when the app opens on Home. Tap, Enter or Space to enter. */
 export function Splash() {
   const [open, setOpen] = useState(() => {
     if (sessionStorage.getItem(KEY)) return false
     sessionStorage.setItem(KEY, '1')
-    return location.pathname === '/'
+    return isHome(location.pathname)
   })
   useEffect(() => {
     if (!open) return
