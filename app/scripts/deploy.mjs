@@ -30,7 +30,8 @@ try {
   run(stage, ['remote', 'add', 'origin', origin])
   let hasBranch = true
   try {
-    run(stage, [...auth, 'fetch', '-q', '--depth', '1', 'origin', 'gh-pages'])
+    // First deploy: the branch does not exist yet, so this fails quietly and we start an orphan branch.
+    run(stage, [...auth, 'fetch', '-q', '--depth', '1', 'origin', 'gh-pages'], { stdio: 'pipe' })
     run(stage, ['checkout', '-q', '-b', 'gh-pages', 'FETCH_HEAD'])
   } catch {
     hasBranch = false
