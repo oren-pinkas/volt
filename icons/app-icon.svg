@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Volt app icon">
+  <defs>
+    <linearGradient id="volt-g" x1="80" y1="80" x2="440" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D6FF3F"/>
+      <stop offset="0.5" stop-color="#5CFF2E"/>
+      <stop offset="1" stop-color="#00E070"/>
+    </linearGradient>
+    <radialGradient id="volt-bg" cx="0.5" cy="0.45" r="0.7">
+      <stop offset="0" stop-color="#16210F"/>
+      <stop offset="1" stop-color="#000000"/>
+    </radialGradient>
+  </defs>
+  <!-- Full-bleed square: iOS and Android apply their own mask. Mark sits inside the 80% maskable safe zone. -->
+  <rect width="512" height="512" fill="url(#volt-bg)"/>
+  <g transform="translate(51.2 46) scale(0.8)">
+    <path d="M70 92 H170 L262 300 L238 396 Z" fill="url(#volt-g)"/>
+    <path d="M342 92 H442 L384 216 H436 L256 432 L304 284 H262 Z" fill="url(#volt-g)"/>
+  </g>
+</svg>
