@@ -17,17 +17,21 @@ const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().t
 export function ImportScreen() {
   const location = useLocation()
   const navigate = useNavigate()
-  // Read once: after the fragment is cleared below, `linked` still holds what the link carried.
-  const [linked] = useState(() => location.hash)
+  // Holds what the link carried: the fragment is cleared from the address bar right after reading.
+  const [linked, setLinked] = useState(() => location.hash)
   const [pasted, setPasted] = useState('')
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const catalog = useCatalog()
   const existing = useLiveQuery(() => listWorkouts(), [])
 
-  // A reload must not offer the same import again.
+  // Read the fragment, then clear it so a reload does not offer the same import again.
+  // Also covers a link opened while this screen is already showing.
   useEffect(() => {
-    if (location.hash) navigate({ pathname: location.pathname, search: '' }, { replace: true })
+    if (!location.hash) return
+    setLinked(location.hash)
+    setPasted('')
+    navigate({ pathname: location.pathname, search: '' }, { replace: true })
   }, [location.hash, location.pathname, navigate])
 
   const input = pasted.trim() ? pasted : linked
