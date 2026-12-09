@@ -48,7 +48,7 @@ export function WorkoutScreen() {
         </header>
 
         <div className="title-block">
-          <h1 className="screen-title">{workout.name}</h1>
+          <h1 className="screen-title" dir="auto">{workout.name}</h1>
           <p className="hero-meta">
             <strong>{workout.entries.length}</strong> {workout.entries.length === 1 ? 'exercise' : 'exercises'} ·{' '}
             <strong>{totalSets(workout.entries)}</strong> {totalSets(workout.entries) === 1 ? 'set' : 'sets'}
