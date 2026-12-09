@@ -18,10 +18,7 @@ export function WorkoutsScreen() {
       <main className="page page-tab page-tab-lists">
         <header className="list-head">
           <h1 className="screen-title">Workouts</h1>
-          <div className="head-actions">
-            {workouts && <span className="count">{workouts.length} saved</span>}
-            <Link className="btn-small" to="/import">Import</Link>
-          </div>
+          {workouts && <span className="count">{workouts.length} saved</span>}
         </header>
 
         {workouts && workouts.length > 0 && (
@@ -55,6 +52,7 @@ export function WorkoutsScreen() {
           <Icon name="plus" stroke={2.6} />
           <span>New workout</span>
         </Link>
+        <Link className="import-link" to="/import">Import from a link or code</Link>
       </main>
     </>
   )
