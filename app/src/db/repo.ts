@@ -1,4 +1,5 @@
 import { db } from './db'
+import type { ImportWorkout } from '../importer/payload'
 import type { EntryInput, ExerciseEntry, Workout } from './types'
 
 /** crypto.randomUUID only exists in secure contexts; a phone on LAN http would lack it. */
@@ -29,6 +30,28 @@ export async function createWorkout(name: string): Promise<Workout> {
   const w: Workout = { id: uid(), name: name.trim() || 'Untitled workout', entries: [], createdAt: now, updatedAt: now }
   await db.workouts.add(w)
   return w
+}
+
+/**
+ * Adds imported workouts, all in one transaction. Only ever adds: existing workouts are never
+ * edited or removed, and a workout whose name already exists is added too. They are placed after
+ * the newest existing workout, in imported order.
+ */
+export async function importWorkouts(items: ImportWorkout[]): Promise<Workout[]> {
+  return db.transaction('rw', db.workouts, async () => {
+    // Start after the newest existing workout, so imports always land at the end of the list.
+    const newest = await db.workouts.orderBy('createdAt').last()
+    const start = Math.max(Date.now(), (newest?.createdAt ?? 0) + 1)
+    const created: Workout[] = items.map((item, i) => ({
+      id: uid(),
+      name: item.name,
+      entries: item.entries.map((e, position) => ({ ...e, id: uid(), position })),
+      createdAt: start + i,
+      updatedAt: start + i,
+    }))
+    await db.workouts.bulkAdd(created)
+    return created
+  })
 }
 
 export async function getWorkout(id: string): Promise<Workout | undefined> {

@@ -58,7 +58,7 @@ export function HomeScreen() {
               <BoltIcon />
               <span>Up next</span>
             </div>
-            <h2 className="hero-title">{next.name}</h2>
+            <h2 className="hero-title" dir="auto">{next.name}</h2>
             <p className="hero-meta">
               <strong>{next.entries.length}</strong> {next.entries.length === 1 ? 'exercise' : 'exercises'} ·{' '}
               <strong>{totalSets(next.entries)}</strong> {totalSets(next.entries) === 1 ? 'set' : 'sets'}
@@ -82,7 +82,7 @@ export function HomeScreen() {
             </span>
             <span className="last-text">
               <span className="label">Last opened</span>
-              <span className="last-name">{last.name}</span>
+              <span className="last-name" dir="auto">{last.name}</span>
             </span>
             <span className="chev">
               <Icon name="chevron" size={18} />

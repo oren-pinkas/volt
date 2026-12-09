@@ -7,6 +7,7 @@ import { WorkoutScreen } from './screens/WorkoutScreen'
 import { WorkoutEditScreen } from './screens/WorkoutEditScreen'
 import { ExerciseScreen } from './screens/ExerciseScreen'
 import { ExerciseEditScreen } from './screens/ExerciseEditScreen'
+import { ImportScreen } from './screens/ImportScreen'
 
 export function App() {
   return (
@@ -18,6 +19,7 @@ export function App() {
           <Route path="workouts" element={<WorkoutsScreen />} />
         </Route>
         <Route element={<BareLayout />}>
+          <Route path="import" element={<ImportScreen />} />
           <Route path="workouts/new" element={<WorkoutEditScreen />} />
           <Route path="workouts/:workoutId" element={<WorkoutScreen />} />
           <Route path="workouts/:workoutId/edit" element={<WorkoutEditScreen />} />

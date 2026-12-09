@@ -142,6 +142,7 @@ export function WorkoutEditScreen() {
         <input
           id="wname"
           className="input-title"
+          dir="auto"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}

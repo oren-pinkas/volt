@@ -31,7 +31,7 @@ export function WorkoutsScreen() {
                     <span className="wcard-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                     <span className="wcard-body">
                       {isNext && <span className="up-next-chip">Up next</span>}
-                      <span className="card-title">{w.name}</span>
+                      <span className="card-title" dir="auto">{w.name}</span>
                       <span className="wcard-meta">
                         {plural(w.entries.length, 'exercise')} · {plural(totalSets(w.entries), 'set')}
                       </span>
@@ -52,6 +52,7 @@ export function WorkoutsScreen() {
           <Icon name="plus" stroke={2.6} />
           <span>New workout</span>
         </Link>
+        <Link className="import-link" to="/import">Import from a link or code</Link>
       </main>
     </>
   )

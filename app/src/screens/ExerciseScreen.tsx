@@ -84,7 +84,7 @@ function ExerciseView({ workout, index }: { workout: Workout; index: number }) {
 
       <header className="float-top">
         <BackLink to={base} label={`Back to ${workout.name}`} />
-        <span className="pos-pill">{index + 1} of {total} · {workout.name}</span>
+        <span className="pos-pill">{index + 1} of {total} · <bdi>{workout.name}</bdi></span>
         <Link className="icon-btn icon-btn-accent" to={`${base}/exercises/${entry.id}/edit`} aria-label="Edit exercise">
           <Icon name="edit" size={18} stroke={2.2} />
         </Link>
