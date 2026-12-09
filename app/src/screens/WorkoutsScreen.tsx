@@ -18,7 +18,10 @@ export function WorkoutsScreen() {
       <main className="page page-tab page-tab-lists">
         <header className="list-head">
           <h1 className="screen-title">Workouts</h1>
-          {workouts && <span className="count">{workouts.length} saved</span>}
+          <div className="head-actions">
+            {workouts && <span className="count">{workouts.length} saved</span>}
+            <Link className="btn-small" to="/import">Import</Link>
+          </div>
         </header>
 
         {workouts && workouts.length > 0 && (

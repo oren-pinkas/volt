@@ -5,6 +5,7 @@ import {
   createWorkout,
   deleteWorkout,
   getWorkout,
+  importWorkouts,
   listWorkouts,
   markOpened,
   removeEntry,
@@ -137,5 +138,56 @@ describe('entries', () => {
 
   it('throws for an unknown workout', async () => {
     await expect(addEntry('missing', entry('A'))).rejects.toThrow()
+  })
+})
+
+describe('importWorkouts', () => {
+  const imported = [
+    {
+      name: 'יום חזה',
+      entries: [
+        { exerciseId: 'c', sets: 3, reps: 10, weightKg: 0, perSide: false },
+        { exerciseId: 'a', sets: 4, reps: 8, weightKg: 80, perSide: false },
+        { exerciseId: 'b', sets: 3, reps: 12, weightKg: 12.5, perSide: true },
+      ],
+    },
+    { name: 'Legs', entries: [] },
+  ]
+
+  it('adds the workouts and keeps the order of their entries', async () => {
+    const created = await importWorkouts(imported)
+    expect(created).toHaveLength(2)
+    const w = await getWorkout(created[0].id)
+    expect(w?.name).toBe('יום חזה')
+    expect(w?.entries.map((e) => e.exerciseId)).toEqual(['c', 'a', 'b'])
+    expect(w?.entries.map((e) => e.position)).toEqual([0, 1, 2])
+    expect(w?.entries[2]).toMatchObject({ weightKg: 12.5, perSide: true })
+  })
+
+  it('leaves existing workouts untouched, even one with the same name', async () => {
+    const mine = await createWorkout('Legs')
+    await addEntry(mine.id, entry('x'))
+    await markOpened(mine.id)
+    const before = await getWorkout(mine.id)
+
+    await importWorkouts(imported)
+
+    expect(await getWorkout(mine.id)).toEqual(before)
+    const all = await listWorkouts()
+    expect(all).toHaveLength(3)
+    expect(all.filter((w) => w.name === 'Legs')).toHaveLength(2)
+  })
+
+  it('lists imported workouts after existing ones, in imported order', async () => {
+    const mine = await createWorkout('Mine')
+    await importWorkouts(imported)
+    expect((await listWorkouts()).map((w) => w.name)).toEqual([mine.name, 'יום חזה', 'Legs'])
+  })
+
+  it('gives every imported workout and entry a fresh id', async () => {
+    const first = await importWorkouts(imported)
+    const second = await importWorkouts(imported)
+    const ids = [...first, ...second].flatMap((w) => [w.id, ...w.entries.map((e) => e.id)])
+    expect(new Set(ids).size).toBe(ids.length)
   })
 })
